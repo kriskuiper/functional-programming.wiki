@@ -12,7 +12,9 @@ Before thinking of a concept I wanted to have my build configuration sorted out.
 
 ```bash
 build:js # Builds the javascript bundle by running rollup -c
-build:static # Copies static files into /build folder using rsync
+build:static # Copies static files into /build folder using rsync, excludes any .js files
+
+npm run build # Runs build:js && build:static
 ```
 
 Here's a visualisation of the build process:

@@ -51,4 +51,15 @@ function format(...functions) {
 }
 ```
 
-Using this format function I'm able to run the size through a couple of functions to format the size the way I want it, which is only the length.
+Using this format function I'm able to run the size through a couple of functions to format the size the way I want it, which is only the length. In the end, the `format-length-from-size` function looked something like this:
+
+```js
+export default function(size) {
+	return format(
+		textToLowerCase,
+		replaceUnknownSize,
+		fixCharacters,
+		replaceMathematicalCharacters
+	)(size)
+}
+```

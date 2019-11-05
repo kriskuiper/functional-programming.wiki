@@ -15,6 +15,9 @@ build:js # Builds the javascript bundle by running rollup -c
 build:static # Copies static files into /build folder using rsync
 ```
 
+Here's a visualisation of the build process:
+![Image here]()
+
 After I got my build figured out I started to visualize my concept. I think the visualization should show objects from small to big. Also it should point out the aggregate width of all boats or something. While scrolling down the background should be darkened because if it's bigger it will sink faster. This is what it would kind of look like:
 
 ![Add sketch]()

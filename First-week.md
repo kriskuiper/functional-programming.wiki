@@ -63,3 +63,34 @@ export default function(size) {
 	)(size)
 }
 ```
+
+## Wednesday (November 6th)
+This day I went further down the rabbit hole with parsing the size. Luckily I had the format function which I only had to chain functions into. Eventually I moved the format function into its own module since I had been re-using it even inside the `format-length-for-result` module. In the end the format function looked like this:
+
+```
+/**
+* @description Parses the size to a series of functions to format a size
+* @param {string} size The full size string, something very dirty
+* @returns a number that is the size or null if the size is neglected while formatting
+**/
+
+export default function(size) {
+	if (!size) {
+		return
+	}
+
+	return format(
+		textToLowerCase,
+		replaceUnknownSize,
+		fixCharacters,
+		trimAllWhiteSpace,
+		checkFirstNumber,
+		checkLength,
+		replaceMathematicalCharacters,
+		resetRemainingSize,
+		convertToNumber,
+	)(size)
+}
+```
+
+Using functional programming principles makes the code much easier to read, you can just read "format: text to lower case, replace unknown size etc.". Also, when I want to parse it even further I only have to write a function that does that specific parsing and add it to the `format` arguments.

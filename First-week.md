@@ -67,7 +67,7 @@ export default function(size) {
 ## Wednesday (November 6th)
 This day I went further down the rabbit hole with parsing the size. Luckily I had the format function which I only had to chain functions into. Eventually I moved the format function into its own module since I had been re-using it even inside the `format-length-for-result` module. In the end the format function looked like this:
 
-```
+```js
 /**
 * @description Parses the size to a series of functions to format a size
 * @param {string} size The full size string, something very dirty

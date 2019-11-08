@@ -1,0 +1,7 @@
+1. [Coming up with a concept]()
+2. [Cleaning ugly raw data]()
+3. [Getting started with D3]()
+
+## Project log:
+1. [First week]()
+2. [Second week]()

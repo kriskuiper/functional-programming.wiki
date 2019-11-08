@@ -24,7 +24,7 @@ After I got my build figured out I started to visualize my concept. I think the 
 
 ![Add sketch]()
 
-## Thursday (November 5th)
+## Tuesday (November 5th)
 This day was all about cleaning up data, I decided to dive straight into cleaning up the data I needed since the extent (sizes) data was very, very, very dirty. At first I came up with the following:
 
 ```js
@@ -65,7 +65,7 @@ export default function(size) {
 ```
 
 ## Wednesday (November 6th)
-This day I went further down the rabbit hole with parsing the size. Luckily I had the format function which I only had to chain functions into. Eventually I moved the format function into its own module since I had been re-using it even inside the `format-length-for-result` module. In the end the format function looked like this:
+This day I went further down the rabbit hole with parsing the size. Luckily I had the format function which I only had to chain functions into. Eventually I moved the format function into its own module since I had been re-using it even inside the `format-length-for-result` module. In the end I could use the format function like this:
 
 ```js
 /**
@@ -94,3 +94,71 @@ export default function(size) {
 ```
 
 Using functional programming principles makes the code much easier to read, you can just read "format: text to lower case, replace unknown size etc.". Also, when I want to parse it even further I only have to write a function that does that specific parsing and add it to the `format` arguments.
+
+The format function takes the text to format as it's callback argument and the functions to parse the text through as it's first argument. This is what the format function looks under the hood:
+
+```js
+export default function(...functions) {
+	return (text) => functions.reduce((value, currentFunction) => {
+		return currentFunction(value)
+	}, text)
+}
+```
+
+Given that we now only have the objects left that have a length an that we have the length property of that objects, we can start to format the results in a way that we can use it using the `cleanData` function:
+
+```js
+/**
+@description beautifies raw ugly data
+@param {array} data raw data
+@returns {object} a newItems object with years as keys, each key has
+an array with results
+*/
+
+export default function(data) {
+	return data
+		.map(item => ({
+			title: item.title && item.title.value,
+			img: item.img && item.img.value,
+			size: item.size && formatLengthForResult(item.size.value),
+			year: item.year && formatYearForResult(item.year.value)
+		}))
+		.filter(item => {
+			return item.size !== null
+		})
+		.reduce((newItems, currentItem) => {
+			const hasYear = newItems[currentItem.year]
+
+			if (!hasYear) {
+				newItems[currentItem.year] = []
+			}
+
+			newItems[currentItem.year].push(currentItem)
+
+			return newItems
+		}, {})
+}
+```
+
+In the end cleanData outputs an objects which looks like the following:
+
+```js
+{
+    1908: [
+        { /* result 1 */ }
+        { /* result 2 */ }
+        // etc.
+    ],
+    1911: [
+        { /* result 1 */ }
+        { /* result 2 */ }
+        // etc.
+    ],
+    1920: [
+        { /* result 1 */ }
+        { /* result 2 */ }
+        // etc.
+    ]
+    // etc.
+}
+```

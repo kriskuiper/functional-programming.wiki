@@ -152,7 +152,7 @@ export default function(data) {
 }
 ```
 
-In the end cleanData outputs an objects which looks like the following:
+In the end cleanData outputs an object which looks like the following:
 
 ```js
 {

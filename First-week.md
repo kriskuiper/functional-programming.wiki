@@ -105,7 +105,17 @@ export default function(...functions) {
 }
 ```
 
-Given that we now only have the objects left that have a length an that we have the length property of that objects, we can start to format the results in a way that we can use it using the `cleanData` function:
+Given that we now only have the length of every object that has one, we can start to format the results in a way that we want to, but first we need to do one more thing, that is getting the year from every result. This is done using the `formatYearForResult` function. This function takes a timestamp (i.e. 01-01-1918) as its argument and returns just the year of that timestamp.
+
+```js
+export default function(timestamp) {
+	if (!timestamp) {
+		return
+	}
+
+	return new Date(timestamp).getFullYear()
+}
+```
 
 ```js
 /**
@@ -162,3 +172,5 @@ In the end cleanData outputs an objects which looks like the following:
     // etc.
 }
 ```
+
+We can therefore now access the year we need by just using something like: `data['1920']` instead of just looping through the data and then loop through the results, which in turn improves performance a bit and makes the code easier to read.

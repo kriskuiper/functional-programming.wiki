@@ -176,3 +176,8 @@ In the end cleanData outputs an objects which looks like the following:
 ```
 
 We can therefore now access the year we need by just using something like: `data['1920']` instead of just looping through the data and then loop through the results, which in turn improves performance a bit and makes the code easier to read.
+
+## Thursday (November 7th)
+No work was done today because I was working.
+
+## Friday (November 8th)

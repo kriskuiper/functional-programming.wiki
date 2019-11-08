@@ -3,5 +3,5 @@
 3. [Getting started with D3]()
 
 ## Project log:
-1. [First week]()
+1. [First week](https://github.com/kriskuiper/functional-programming/wiki/First-week)
 2. [Second week]()

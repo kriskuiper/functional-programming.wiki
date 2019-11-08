@@ -117,6 +117,8 @@ export default function(timestamp) {
 }
 ```
 
+Now that we've got everything in place to beautify the objects the way we want to, we can write a `cleanData` function that runs over the results and formats it in a way we can use it further:
+
 ```js
 /**
 @description beautifies raw ugly data

@@ -159,3 +159,23 @@ export default function(data) {
 		}, {})
 }
 ```
+
+### The helper functions
+
+```js
+function getRangeMin(num) {
+	return (Math.floor(num / 100) * 100) + 1
+}
+
+function getRangeMax(num) {
+	return Math.ceil(num / 100) * 100
+}
+
+function getRangeMinFromMax(max) {
+	return max - 99
+}
+
+function formatKey(min, max) {
+	return `${min} - ${max}`
+}
+```

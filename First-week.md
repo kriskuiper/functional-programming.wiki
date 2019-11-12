@@ -181,3 +181,34 @@ We can therefore now access the year we need by just using something like: `data
 No work was done today because I was working.
 
 ## Friday (November 8th)
+Today I focussed the most on getting the docs sorted out. So I updated my wiki and readme most of the time. Also I tried to refactor some code based on the conversation I had with Danny. He told me that using an `if(!thing) return` was not all and all pure. Looking back at my code I didn't even have to use the if-statements because at implementation I already used code like:
+
+```js
+size: item.size && formatSizeForResult(item.size.value)
+```
+
+I also think handling errors before a function get's called this way is more functional. Anyway, the code is now more functional. After I refactored the code I decided to abstract `try / catch` into a Try function as follows:
+
+```js
+export default function(fn) {
+	try {
+		return fn()
+	} catch(error) {
+		console.error(error)
+	}
+}
+```
+
+This way I can wrap everything that I want to try / catch in a Try function like so:
+
+```js
+export default function() {
+	return Try(async () => {
+		const endpoint = formatEncodedEndpoint(query)
+		const response = await fetch(endpoint)
+		const data = await response.json()
+
+		return cleanData(data.results.bindings)
+	})
+}
+```

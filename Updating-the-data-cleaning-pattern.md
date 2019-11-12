@@ -1,6 +1,6 @@
 Since I figured out I needed results ordered per century and needed to do something with the empty results I chose to alter my data cleaning pattern a bit. Before, I handled the data in a way that I got results sorted per year in an object. But what I really needed was that the results would be sorted by century. This is how I handled it:
 
-We already [cleaned the results up a bit previously](). However, some objects had `NaN` as date, since that was the case for only two objects I decided to filter them out using `array.filter`:
+We already [cleaned the results up a bit previously](https://github.com/kriskuiper/functional-programming/wiki/Cleaning-raw-ugly-data). However, some objects had `NaN` as date, since that was the case for only two objects I decided to filter them out using `array.filter`:
 
 ```js
 // More magic

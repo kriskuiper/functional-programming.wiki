@@ -149,7 +149,7 @@ export default function(data) {
 				}
 			}
 
-			if (!currentItem.year) {
+			if (!currentItem.size) {
 				newItems[rangeKey].emptyResults.push(currentItem)
 			}
 

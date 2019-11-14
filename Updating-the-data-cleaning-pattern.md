@@ -129,45 +129,45 @@ export default function(data) {
 			title: item.title && item.title.value,
 			img: item.img && item.img.value,
 			size: item.size && formatLengthForResult(item.size.value),
-			year: item.year && formatYearForResult(item.year.value)
+			year: item.year && formatYearForResult(item.year.value),
+			category: item.subjectLabel && item.subjectLabel.value
 		}))
 		.filter(item => {
-			return !isNaN(item.year) // Counts for two items
+			return !isNaN(item.year) // Deletes two items
 		})
-		.reduce((newItems, currentItem) => {
-			const minRange = getRangeMin(currentItem.year)
-			const maxRange = getRangeMax(currentItem.year)
-			let rangeKey = formatKey(minRange, maxRange)
+		.reduce((centuries, currentItem) => {
+			const min = getRangeMin(currentItem.year)
+			const max = getRangeMax(currentItem.year)
+			let range = formatRange(min, max)
+			const defaultCentury = {
+				results: [],
+				emptyResults: []
+			}
 
 			/*
 			* If the year (1900) is now less then the min range (i.e. 1901), format
-			* the key again but then taking currentItem.year as the max so you get a
-			* rangeKey like "1801 - 1900", now you can safely put the currentitem in
+			* the range again but then taking currentItem.year as the max so you get a
+			* range like "1801 - 1900", now you can safely put the currentitem in
 			* that range.
 			*/
-			if(currentItem.year < minRange) {
-				rangeKey = formatKey(
-					getRangeMinFromMax(currentItem.year),
-					currentItem.year
-				)
+
+			if(currentItem.year < min) {
+				range = formatRangeFromMax(currentItem.year)
 			}
 
-			const hasRange = newItems[rangeKey]
+			const hasRange = centuries[range]
 
 			if(!hasRange) {
-				newItems[rangeKey] = {
-					results: [],
-					emptyResults: []
-				}
+				centuries[range] = defaultCentury
 			}
 
-			if (!currentItem.size) {
-				newItems[rangeKey].emptyResults.push(currentItem)
+			if (currentItem.size) {
+				addCurrentItemToResults(centuries[range].results, currentItem)
+			} else {
+				addCurrentItemToResults(centuries[range].emptyResults, currentItem)
 			}
 
-			newItems[rangeKey].results.push(currentItem)
-
-			return newItems
+			return centuries
 		}, {})
 }
 ```
@@ -187,7 +187,15 @@ function getRangeMinFromMax(max) {
 	return max - 99
 }
 
-function formatKey(min, max) {
+function formatRange(min, max) {
 	return `${min} - ${max}`
+}
+
+function formatRangeFromMax(max) {
+	return formatRange(getRangeMinFromMax(max), max)
+}
+
+function addCurrentItemToResults(results, item) {
+	return results.push(item)
 }
 ```

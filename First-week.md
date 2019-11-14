@@ -8,21 +8,11 @@ This day we started a new project. We had a briefing in the morning from Rik Her
 
 The last option immediately had my interest. I want to do something with the boat models in the collection, maybe I can add some other kind of similar objects also. I could also compare the boat to other objects in the database and show them in a graph.
 
-Before thinking of a concept I wanted to have my build configuration sorted out. I decided to keep it minimalistic and simple by not using a dev script and using the following build scripts:
+Before thinking of a concept I wanted to have my build configuration sorted out. I wanted to go for something simplistic and lightweight so I decided to use Rollup as a bundler.
 
-```bash
-build:js # Builds the javascript bundle by running rollup -c
-build:static # Copies static files into /build folder using rsync, excludes any .js files
+After I got my build figured out I started to visualize my concept. I think the visualization should show objects from small to big. Also it should point out the aggregate length of the objects. While scrolling down the background should be darkened because if it's bigger it will sink faster.
 
-npm run build # Runs build:js && build:static
-```
-
-Here's a visualisation of the build process:
-![Image here]()
-
-After I got my build figured out I started to visualize my concept. I think the visualization should show objects from small to big. Also it should point out the aggregate length of the objects. While scrolling down the background should be darkened because if it's bigger it will sink faster. This is what it would kind of look like:
-
-![Add sketch]()
+**NOTE: I changed this concept, you can read all about it [here](https://github.com/kriskuiper/functional-programming/wiki/Coming-up-with-a-concept)**
 
 ## Tuesday (November 5th)
 This day was all about cleaning up data, I decided to dive straight into cleaning up the data I needed since the extent (sizes) data was very, very, very dirty. At first I came up with the following:

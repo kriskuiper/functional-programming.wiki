@@ -1,4 +1,4 @@
-**NOTE: this was my first data cleaning pattern, I updated it later, especially the clean-data function. See [this page]() for the current data cleaning pattern**
+**NOTE: this was my first data cleaning pattern, I updated it later, especially the clean-data function. See [this page](https://github.com/kriskuiper/functional-programming/wiki/Updating-the-data-cleaning-pattern) for the current data cleaning pattern**
 
 To decide on the size of the bubbles in the bubble chart I need an integer that displays one value (could be size, length, width or something but it has to be one value and not length on one item and width on the other). I therefore decided that first, I had to format the sizes of each object in such a way that it is usable. First I came up with the following:
 

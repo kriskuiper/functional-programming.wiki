@@ -1,4 +1,6 @@
 ## Things I altered for every chart
+> You can see a dump of original and new at the bottom of this file
+
 1. Use my own data, if the max on the example was amount for example I had to use results.length or something to make it work.
 2. Make it (more) functional: if it wasn't functional already I divided the code into readable functions.
 3. Use ES6 template strings instead of ES5 concatenation.
@@ -220,5 +222,339 @@ export default function(data) {
 		.sort((first, second) => {
 			return descending(first.century, second.century)
 		})
+}
+```
+
+## Code before and after dump
+### Bar chart code before
+```js
+import * as d3 from "d3";
+import { wrap, capitalize } from "./helpers";
+
+export default function renderBarChart(categories, width, height) {
+  const barheight = 15;
+  const barSpacing = 50;
+  const labelWidth = 100;
+
+  const svg = addGlobalSVGBarChart(width, height);
+  const xScale = addXScaleBarChart(width, barSpacing, categories);
+  addLabelsToBarChart(svg, categories, labelWidth, barSpacing);
+  addXAxisToBarChart(svg, height, barSpacing, xScale);
+  addGridlinesToBarChart(svg, width, height, xScale)
+  addBarsToBarChart(xScale, svg, categories, barheight, barSpacing);
+}
+
+const addGlobalSVGBarChart = (width, height) => {
+  return d3
+    .select(".bar-chart")
+    .append("svg")
+    .attr("width", width)
+    .attr("height", height);
+}
+
+const addBarsToBarChart = (xScale, svg, categories, barheight, barSpacing) => {
+  svg
+    .selectAll("rect")
+    .data(categories)
+    .enter()
+    .append("rect")
+    .attr("x", (d, i) => 100)
+    .attr("y", (d, i) => i * barSpacing)
+    .attr("width", d => xScale(d.value))
+    .attr("height", barheight)
+    .attr("class", "bar")
+}
+
+const addLabelsToBarChart = (svg, categories, labelWidth, barSpacing) => {
+  svg
+    .selectAll("text")
+    .data(categories)
+    .enter()
+    .append("text")
+    .text(d => capitalize(d.name))
+    .attr("x", (d, i) => 0)
+    .attr("y", (d, i) => (i * barSpacing) + 10)
+    .attr("class", "label")
+    .attr("dy", 0)
+    .attr("text-anchor", "end")
+    .attr("transform", "translate(90," + 0 + ")")
+    .call(wrap, labelWidth);
+}
+
+const addXScaleBarChart = (width, barSpacing, categories) => {
+  return d3
+    .scaleLinear()
+    .domain([0, d3.max(categories, d => d.value)])
+    .range([barSpacing, width - barSpacing]);
+}
+
+const addXAxisToBarChart = (svg, height, barSpacing, xScale) => {
+  const xAxis = d3.axisBottom(xScale).ticks(4);
+  svg.append("g")
+    .attr("transform", "translate(50," + (height - barSpacing) + ")")
+    .attr("color", '#9AA1A9')
+    .attr("class", "x-axis")
+    .call(xAxis)
+    .call(g => g.select(".domain").remove())
+}
+
+const addGridlinesToBarChart = (svg, width, height, xScale) => {
+  const x = xScale;
+
+  svg.append("g")
+    .attr("class", "grid")
+    .attr("transform", "translate(50," + (height - 45) + ")")
+    .attr("stroke", "#E9EBF1")
+    .call(makeXGridlines(x)
+      .tickSize(-height)
+      .tickFormat("")
+    )
+}
+
+// https://bl.ocks.org/d3noob/c506ac45617cf9ed39337f99f8511218
+const makeXGridlines = x => d3.axisBottom(x).ticks(4)
+```
+
+### Bar chart code after
+```js
+import { select, scaleLinear, axisBottom, max } from 'd3'
+
+// Thanks to Martijn for providing a template
+// https://github.com/MartijnKeesmaat/functional-programming/blob/master/src/scripts/renderBarChart.js
+
+export default function(data, width = 800, height = 320) {
+	const padding = 50
+	const ticks = 6
+
+	const svg = createChartBlock('.bar-chart', width, height)
+	const scale = calculateXScale(data, padding, width)
+
+	addLabelsToBars(data, svg)
+	addHorizontalAxis(svg, scale, height, padding, ticks)
+	addBars(data, svg, scale, padding)
+
+	return svg
+}
+
+function createChartBlock(selector, width, height) {
+	return select(selector)
+		.append('svg')
+		.attr('width', width)
+		.attr('height', height)
+}
+
+function calculateXScale(data, padding, width) {
+	return scaleLinear()
+		.domain([0, max(data, d => d.results.length)])
+		.range([padding, width - padding])
+		.nice()
+}
+
+function addHorizontalAxis(svg, scale, height, padding, ticks) {
+	const horizontalAxis = axisBottom(scale).ticks(ticks)
+
+	return svg.append('g')
+		.attr('transform', `translate(50, ${height - padding})`)
+		.attr('class', 'bar-chart__x-axis')
+		.call(horizontalAxis)
+		.call(g => g.select('.domain').remove())
+}
+
+function addBars(data, svg, scale, padding) {
+	const barHeight = 15
+	const barSpacing = 30
+
+	return svg.selectAll('rect')
+		.data(data)
+		.enter()
+		.append('rect')
+		.attr('x', padding * 2)
+		.attr('y', (d, i) => i * barSpacing)
+		.attr('width', (d) => scale(d.results.length - padding))
+		.attr('height', barHeight)
+		.attr('class', 'bar-chart__bar')
+}
+
+function addLabelsToBars(data, svg) {
+	const extraSpacingToCenterLabels = 10
+	const barSpacing = 30
+
+	return svg.selectAll('text')
+		.data(data)
+		.enter()
+		.append('text')
+		.text((d) => d.century)
+		.attr('x', 0)
+		.attr('y', (d, i) => (i * barSpacing) + extraSpacingToCenterLabels)
+		.attr('dy', 0)
+		.attr('text-anchor', 'end')
+		.attr('transform', 'translate(90, 3)')
+		.attr('class', 'bar-chart__label')
+}
+```
+
+### Bubble chart code before
+```js
+dataset = {
+  "children": [{"Name":"Olives","Count":4319},
+                {"Name":"Tea","Count":4159},
+                {"Name":"Mashed Potatoes","Count":2583},
+                {"Name":"Boiled Potatoes","Count":2074},
+                {"Name":"Milk","Count":1894},
+                {"Name":"Chicken Salad","Count":1809},
+                {"Name":"Vanilla Ice Cream","Count":1713},
+                {"Name":"Cocoa","Count":1636},
+                {"Name":"Lettuce Salad","Count":1566},
+                {"Name":"Lobster Salad","Count":1511},
+                {"Name":"Chocolate","Count":1489},
+                {"Name":"Apple Pie","Count":1487},
+                {"Name":"Orange Juice","Count":1423},
+                {"Name":"American Cheese","Count":1372},
+                {"Name":"Green Peas","Count":1341},
+                {"Name":"Assorted Cakes","Count":1331},
+                {"Name":"French Fried Potatoes","Count":1328},
+                {"Name":"Potato Salad","Count":1306},
+                {"Name":"Baked Potatoes","Count":1293},
+                {"Name":"Roquefort","Count":1273},
+                {"Name":"Stewed Prunes","Count":1268}]
+};
+
+        var diameter = 600;
+        var color = d3.scaleOrdinal(d3.schemeCategory20);
+
+        var bubble = d3.pack(dataset)
+            .size([diameter, diameter])
+            .padding(1.5);
+
+        var svg = d3.select("body")
+            .append("svg")
+            .attr("width", diameter)
+            .attr("height", diameter)
+            .attr("class", "bubble");
+
+        var nodes = d3.hierarchy(dataset)
+            .sum(function(d) { return d.Count; });
+
+        var node = svg.selectAll(".node")
+            .data(bubble(nodes).descendants())
+            .enter()
+            .filter(function(d){
+                return  !d.children
+            })
+            .append("g")
+            .attr("class", "node")
+            .attr("transform", function(d) {
+                return "translate(" + d.x + "," + d.y + ")";
+            });
+
+        node.append("title")
+            .text(function(d) {
+                return d.Name + ": " + d.Count;
+            });
+
+        node.append("circle")
+            .attr("r", function(d) {
+                return d.r;
+            })
+            .style("fill", function(d,i) {
+                return color(i);
+            });
+
+        node.append("text")
+            .attr("dy", ".2em")
+            .style("text-anchor", "middle")
+            .text(function(d) {
+                return d.data.Name.substring(0, d.r / 3);
+            })
+            .attr("font-family", "sans-serif")
+            .attr("font-size", function(d){
+                return d.r/5;
+            })
+            .attr("fill", "white");
+
+        node.append("text")
+            .attr("dy", "1.3em")
+            .style("text-anchor", "middle")
+            .text(function(d) {
+                return d.data.Count;
+            })
+            .attr("font-family",  "Gill Sans", "Gill Sans MT")
+            .attr("font-size", function(d){
+                return d.r/5;
+            })
+            .attr("fill", "white");
+
+        d3.select(self.frameElement)
+            .style("height", diameter + "px");
+
+```
+
+### Bubble chart code after
+```js
+import { pack, select, hierarchy } from 'd3'
+
+// Props to Alok K. Shukla for writing the article and to Marc for providing the link
+// source: https://bl.ocks.org/alokkshukla/3d6be4be0ef9f6977ec6718b2916d168
+// And then written it cleaner and more functional
+
+export default function(data, diameter = 600) {
+	const boundaries = pack(data)
+		.size([diameter, diameter])
+		.padding(1.5)
+	const svg = createChartBlock(diameter)
+	const hierarchy = setHierarchy(data)
+	const bubble = createBubble(svg, hierarchy, boundaries)
+
+	createBubbleContents(bubble)
+	setFrameHeight(diameter)
+
+	return svg
+}
+
+function createChartBlock(diameter) {
+	return select('.bubble-chart')
+		.append('svg')
+		.attr('width', diameter)
+		.attr('height', diameter)
+		.attr('class', 'bubble-chart__boundary')
+}
+
+function setHierarchy(data) {
+	return hierarchy(data)
+		.sum((d) => d.average)
+}
+
+function createBubble(svg, hierarchy, boundaries) {
+	return svg.selectAll('.bubble')
+		.data(boundaries(hierarchy).descendants())
+		.enter()
+		.filter((d) => !d.children)
+		.append('g')
+		.attr('class', 'bubble-chart__bubble')
+		.attr('transform', (d) => `translate(${d.x}, ${d.y})`)
+}
+
+function createBubbleContents(bubble) {
+	bubble.append('circle')
+		.attr('r', (d) => d.r)
+		.attr('class', 'bubble-chart__bubble-circle')
+
+	bubble.append('text')
+		.attr('dy', '.2em')
+		.style('text-anchor', 'middle')
+		.text((d) => d.data.key.substring(0, d.r / 3))
+		.attr('font-size', (d) => d.r / 4)
+		.attr('class', 'bubble__text')
+
+	bubble.append('text')
+		.attr('dy', '2em')
+		.style('text-anchor', 'middle')
+		.text((d) => d.data.average)
+		.attr('class', 'bubble__text')
+}
+
+function setFrameHeight(diameter) {
+	return select(self.frameElement)
+		.style('height', `${diameter}px`)
 }
 ```

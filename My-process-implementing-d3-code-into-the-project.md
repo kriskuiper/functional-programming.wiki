@@ -3,6 +3,7 @@
 2. Make it (more) functional: if it wasn't functional already I divided the code into readable functions.
 3. Use ES6 template strings instead of ES5 concatenation.
 4. Alter function and variable names to something I understood or thought would be a better name
+5. Only import the necessary d3 methods
 
 ## Building the bar chart
 I used a template from Martijn since he already built a bar chart and that was really what I needed. He also wrote it functional so that gave me a good starting point from where I could build my horizontal bar chart. In the end I decided to strip the grid from the original Martijn's bar chart since it didn't look nice in my design. You can see my whole process below:

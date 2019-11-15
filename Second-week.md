@@ -13,3 +13,6 @@ In the end I decided to use Martijn's D3 project as a template for the bar chart
 
 ## Thursday (November 14th)
 This day I started with getting ready for the concept presentation. My concept needed a bubble chart and of course some styling. I asked Marc, who built a bubble chart already, if he could send me the link to the example. I found out that it already was a lot easier to get up and running with D3 because of yesterday's struggles. Also, writing functional code from the example was a easier because I got the hang of how D3 works a bit. After I presented my concept I worked on the documentation.
+
+## Friday (November 15th)
+Finish course day, wrote more docs

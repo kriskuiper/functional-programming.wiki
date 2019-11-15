@@ -43,14 +43,14 @@ function getRangeMax(num) {
 We can use this in our reducer like so:
 
 ```js
-const minRange = getRangeMin(currentItem.year)
-const maxRange = getRangeMax(currentItem.year)
+const min = getRangeMin(currentItem.year)
+const max = getRangeMax(currentItem.year)
 ```
 
-Now that we've got the min and max range for the current item we can format a key for the object to use. That's simply a function that get's a min and max as params and returns a string like: `min - max`:
+Now that we've got the min and max range for the current item we can format a range for the object to use. That's simply a function that get's a min and max as arguments and returns a string like: `min - max`:
 
 ```js
-function formatKey(min, max) {
+function formatRange(min, max) {
   return `${min} - ${max}`
 }
 ```
@@ -59,17 +59,18 @@ We can also use this in our reducer:
 
 ```js
 // 'let' because we have to re-bind it, more on that later
-let rangeKey = formatKey(minRange, maxRange)
+let range = formatRange(min, max)
 ```
 
-Now that we've got everything in place we can start to build our reducer, right? Well, not really. Some objects have years like `1900` which, according to our current logic, would have a min of `1901`, but pushing that object in the results for 1901 - 2000 would be ... dangerous. So we have to take into account an objects' year can be less than min, if so, we have to re-create the key for our new object to use, using the current objects' year as the max:
+Now that we've got everything in place we can start to build our reducer, right? Well, not really. Some objects have years like `1900` which, according to our current logic, would have a min of `1901`, but pushing that object in the results for 1901 - 2000 would be ... dangerous. So we have to take into account an objects' year can be less than min, if so, we have to re-create the range for our new object to use, using the current objects' year as the max:
 
 ```js
 if(currentItem.year < minRange) {
-  rangeKey = formatKey(
-    getRangeMinFromMax(currentItem.year),
-    currentItem.year
-  )
+  rangeKey = formatRangeFromMax(currentItem.year)
+}
+
+function formatRangeFromMax(max) {
+  return formatRange(getRangeMinFromMax(max), max)
 }
 
 function getRangeMinFromMax(max) {
@@ -80,23 +81,34 @@ function getRangeMinFromMax(max) {
 Now we have to check if `newItems` already has a key that's equal to the formatted key from the current object (check if key 1901 - 2000 already exists on newItems object). If so, we can push the currentItem to the results of that object, otherwise we have to add a key with the correct values to `newItems`:
 
 ```js
+const defaultCentury = {
+  results: [],
+  emptyResults: []
+}
+// Other magic
+
 // Is there a value bound to newItems["1901 - 2000"]?
-const hasRange = newItems[rangeKey]
+const hasRange = centuries[range]
 
 // No? Well, go on and create one then!
 if(!hasRange) {
-  newItems[rangeKey] = {
-    results: [],
-    emptyResults: []
-  }
+  centuries[range] = defaultCentury
 }
 ```
 
 Now that we also use the objects without a size, we can utilize that by putting the items without a size in the `emptyResults` array of a new newItems object:
 
 ```js
-if (!currentItem.year) {
-  newItems[rangeKey].emptyResults.push(currentItem)
+if (currentItem.size) {
+  addCurrentItemToResults(centuries[range].results, currentItem)
+} else {
+  addCurrentItemToResults(centuries[range].emptyResults, currentItem)
+}
+
+// ...
+
+function addCurrentItemToResults(results, item) {
+	return results.push(item)
 }
 ```
 
@@ -117,45 +129,45 @@ export default function(data) {
 			title: item.title && item.title.value,
 			img: item.img && item.img.value,
 			size: item.size && formatLengthForResult(item.size.value),
-			year: item.year && formatYearForResult(item.year.value)
+			year: item.year && formatYearForResult(item.year.value),
+			category: item.subjectLabel && item.subjectLabel.value
 		}))
 		.filter(item => {
-			return !isNaN(item.year) // Counts for two items
+			return !isNaN(item.year) // Deletes two items
 		})
-		.reduce((newItems, currentItem) => {
-			const minRange = getRangeMin(currentItem.year)
-			const maxRange = getRangeMax(currentItem.year)
-			let rangeKey = formatKey(minRange, maxRange)
+		.reduce((centuries, currentItem) => {
+			const min = getRangeMin(currentItem.year)
+			const max = getRangeMax(currentItem.year)
+			let range = formatRange(min, max)
+			const defaultCentury = {
+				results: [],
+				emptyResults: []
+			}
 
 			/*
 			* If the year (1900) is now less then the min range (i.e. 1901), format
-			* the key again but then taking currentItem.year as the max so you get a
-			* rangeKey like "1801 - 1900", now you can safely put the currentitem in
+			* the range again but then taking currentItem.year as the max so you get a
+			* range like "1801 - 1900", now you can safely put the currentitem in
 			* that range.
 			*/
-			if(currentItem.year < minRange) {
-				rangeKey = formatKey(
-					getRangeMinFromMax(currentItem.year),
-					currentItem.year
-				)
+
+			if(currentItem.year < min) {
+				range = formatRangeFromMax(currentItem.year)
 			}
 
-			const hasRange = newItems[rangeKey]
+			const hasRange = centuries[range]
 
 			if(!hasRange) {
-				newItems[rangeKey] = {
-					results: [],
-					emptyResults: []
-				}
+				centuries[range] = defaultCentury
 			}
 
-			if (!currentItem.size) {
-				newItems[rangeKey].emptyResults.push(currentItem)
+			if (currentItem.size) {
+				addCurrentItemToResults(centuries[range].results, currentItem)
+			} else {
+				addCurrentItemToResults(centuries[range].emptyResults, currentItem)
 			}
 
-			newItems[rangeKey].results.push(currentItem)
-
-			return newItems
+			return centuries
 		}, {})
 }
 ```
@@ -175,7 +187,15 @@ function getRangeMinFromMax(max) {
 	return max - 99
 }
 
-function formatKey(min, max) {
+function formatRange(min, max) {
 	return `${min} - ${max}`
+}
+
+function formatRangeFromMax(max) {
+	return formatRange(getRangeMinFromMax(max), max)
+}
+
+function addCurrentItemToResults(results, item) {
+	return results.push(item)
 }
 ```

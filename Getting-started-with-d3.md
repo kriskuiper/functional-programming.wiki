@@ -39,11 +39,12 @@ export default function(data) {
 // AND
 
 export default function(results) {
-	// Thanks to Chazz for this
+	// Chazz explained to me how nest works, I used this knowledge to implement it in my own code (using result.category as key and results as entries etc).
 	const newData = nest()
 		.key(result => result.category)
 		.entries(results)
-
+        
+        // I then wrote this myself, specifically using the spread operator to add a copy of the original item and add an average to it.
 	const dataWithAverage = newData
 		.map(item => ({
 			...item,
@@ -51,7 +52,8 @@ export default function(results) {
 		}))
 		.sort((a, b) => descending(a.average, b.average))
 		.slice(0, 5)
-
+        
+        // According to the bubble chart example every object needed a children key where the data should be the value.
 	return {
 		children: dataWithAverage
 	}
